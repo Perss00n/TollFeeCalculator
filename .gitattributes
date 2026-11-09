@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Preserve the exercise files byte for byte, including their original encoding.
+/original/** -text
