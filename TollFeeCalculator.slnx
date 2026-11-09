@@ -1,0 +1,11 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/TollFee.Application/TollFee.Application.csproj" />
+        <Project Path="src/TollFee.Domain/TollFee.Domain.csproj" />
+        <Project Path="src/TollFee.Web/TollFee.Web.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/TollFee.Application.Tests/TollFee.Application.Tests.csproj" />
+        <Project Path="tests/TollFee.Domain.Tests/TollFee.Domain.Tests.csproj" />
+    </Folder>
+</Solution>
