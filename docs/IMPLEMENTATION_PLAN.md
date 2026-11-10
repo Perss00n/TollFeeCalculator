@@ -1,8 +1,8 @@
 # Utvecklingsplan – trängselskatt i Göteborg
 
-Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M2 är genomförda och godkända. M3 är implementerad och lokalt verifierad, och inväntar användarens granskning. Endast M3 är auktoriserad i det aktuella steget.
+Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M3 är genomförda och granskade av användaren. M4 är implementerad och lokalt verifierad, och inväntar användarens granskning. Det aktuella steget omfattar endast M4 och den uttryckligen beställda, riktade kalenderkontrollen.
 
-**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md) och [M3-verifieringen](M3_VERIFICATION.md). M4 påbörjas först efter användarens uttryckliga nästa godkännande.
+**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md) och [M4-verifieringen](M4_VERIFICATION.md). M5 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 **Rekommendation:** bygg en liten Blazor Web App på .NET 10, med ren och vältestad beräkningslogik, tre produktionsprojekt och två testprojekt. Använd en dag och ett fordon per beräkning. Samla de tidsbaserade avgiftssatserna i en explicit, oföränderlig domäntabell. Avstå från databas, EF Core och Testcontainers i MVP. Lägg tyngdpunkten på regler, förklarbara resultat och regressionstester.
 

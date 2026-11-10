@@ -9,12 +9,12 @@ Dokumenterat 2026-11-10. Användaren har i chatten godkänt utvecklingsplan vers
 | A03 | Alternativ B: endast passager med positiv grundavgift bildar debiteringsperioder. Avgiftsfria passager redovisas med skäl och utan periodnummer och ändrar inte perioderna. |
 | A04 | Använd svenska allmänna helgdagar samt kalenderdagen före dessa. Dagen före en generellt avgiftsfri dag är inte i sig avgiftsfri. |
 
-Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt det godkända arbetsantagandet ge 13 kr. Den första passagen är avgiftsfri och perioden börjar 06:10. Detta är ett framtida acceptansfall, inte en redan implementerad eller körd beräkning.
+Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt det godkända arbetsantagandet ge 13 kr. Den första passagen är avgiftsfri och perioden börjar 06:10. Detta har verifierats mot den nya domänmotorn i M4, inte genom körning av originalet.
 
 ## Auktoriserad omfattning
 
-M0–M2 har genomförts och godkänts av användaren. Den nya instruktionen auktoriserar endast M3: `SwedishTollCalendar`, `TollFreeReason`, K01–K06 och nödvändiga verifierings- och dokumentationsjusteringar. M3 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
+M0–M3 har genomförts och granskats av användaren. Den nya instruktionen auktoriserar endast M4: `TollCalculator`, resultatmodeller, P01–P10/V01–V02 och nödvändiga verifierings- och dokumentationsjusteringar, samt en riktad kontroll och eventuell korrigering av den proleptiska påskberäkningen. M4 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
 
-`TollCalculator`, fordonsundantag, 60-minutersregel, dagstak, Application-use-case, Blazor-formulär och databas ligger utanför M3. Tariff och kalender kopplas inte ihop i detta steg. M4 påbörjas först efter användarens uttryckliga nästa godkännande.
+Application-use-case, Blazor-formulär, databas, Infrastructure och historiklagring ligger utanför M4. Tariff och kalender återanvänds av domänkalkylatorn. M5 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 Lokala Git-commits är tillåtna. Publicering, push och GitHub-repository skapas inte utan ett uttryckligt godkännande.
