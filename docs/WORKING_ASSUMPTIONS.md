@@ -13,8 +13,8 @@ Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt 
 
 ## Auktoriserad omfattning
 
-M0–M4 har genomförts, granskats och godkänts av användaren. Den nya instruktionen auktoriserar endast M5: `CalculateDailyToll`, `DailyTollRequest`, `DailyTollResponse`, E01/E02, nödvändig DI-registrering i Web och strikt CI för båda testprojekten. M5 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
+M0–M5 har genomförts, granskats och godkänts av användaren. Den nya instruktionen auktoriserar endast M6: Blazor-formulär, resultatvy, användning av Application-kontraktet och UI-verifiering enligt U01–U04. M6 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
 
-Blazor-formulär, resultatvy, databas, Infrastructure, historiklagring, API och nya domänregler ligger utanför M5. Application återanvänder den oförändrade domänmotorn. M6 påbörjas först efter användarens uttryckliga nästa godkännande.
+Databas, Infrastructure, historiklagring, API, nya domänregler och M7:s verifiering från ren klon/publicerad utmatning ligger utanför detta steg. Domain och Application är oförändrade. M7 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 Lokala Git-commits är tillåtna. Publicering, push och GitHub-repository skapas inte utan ett uttryckligt godkännande.

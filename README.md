@@ -4,7 +4,7 @@ Ett C#/.NET-kodprov för att beräkna trängselskatt i Göteborg enligt den medf
 
 ## Status
 
-Utvecklingsplan version 2 är godkänd. **M0–M5 är genomförda lokalt.** M0–M4 är granskade och godkända av användaren; M5 inväntar granskning. Domänmotorn beräknar dagsavgiften och Application erbjuder nu ett UI-oberoende användningsfall med samlad fältvalidering. Blazor-grunden finns, men beräkningsformuläret återstår. M6 är inte påbörjad.
+Utvecklingsplan version 2 är godkänd. **M0–M6 är genomförda lokalt.** M0–M5 är granskade och godkända av användaren; M6 inväntar granskning. Startsidan har nu ett fungerande Blazor-formulär med dynamiska tidsrader, fältvalidering och förklarad passage-/periodredovisning. M7 är inte påbörjad.
 
 Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollCalculator`, `TollTariff`, `SwedishTollCalendar`, tre resultatmodeller och enumtyperna `VehicleType` och `TollFreeReason`. Application innehåller `CalculateDailyToll`, `DailyTollRequest` och `DailyTollResponse`. Ingen databas, inloggning eller administration ingår i MVP.
 
@@ -18,6 +18,7 @@ Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsproje
 - [M3: kalenderregler, oberoende datumfixturer, TDD och verifiering](docs/M3_VERIFICATION.md).
 - [M4: dagsberäkning, perioder, tak, kalenderkorrigering och verifiering](docs/M4_VERIFICATION.md).
 - [M5: användningsfall, validering, DI och strikt CI](docs/M5_VERIFICATION.md).
+- [M6: verkliga webbläsartester, gränssnitt och verifieringsbilder](docs/M6_VERIFICATION.md).
 
 `original/Krav.txt` styr kodprovets regler och belopp. Verkliga aktuella skatteregler ersätter inte uppgiftens krav. Ursprungskoden är statiskt granskad; dess beteende har inte verifierats genom körning.
 
@@ -34,6 +35,16 @@ dotnet run --project src/TollFee.Web --configuration Release --no-build --launch
 ```
 
 Öppna [http://127.0.0.1:5128](http://127.0.0.1:5128). Avsluta med Ctrl+C. Den lokala utvecklingsprofilen använder HTTP på loopback och kräver inget HTTPS-certifikat. Den är ingen driftsättningskonfiguration.
+
+Profilen sätter `Development`, vilket laddar SDK:ns statiska webbresurser för lokal körning från källträdet. Produktionsstart från publicerad utmatning verifieras i M7.
+
+## Använd webbapplikationen
+
+Välj fordonstyp och datum, ange dagens passagetider och välj **Beräkna trängselskatt**. Tiderna avser svensk lokal tid i Göteborg. Lägg till eller ta bort rader efter behov; även noll passager är giltigt. Inga fordons- eller datumvärden är förvalda.
+
+Resultatet visar total, avgiftsfria skäl, periodernas tidsgränser/maximum och dagstakets påverkan. Ändrad indata eller tillagda/borttagna rader rensar tidigare resultat och fel. Valideringen körs på nytt vid nästa beräkningsförsök. Formulärstate är inte beständigt vid omladdning eller förlorad circuit.
+
+[Datorvy](docs/images/m6-desktop.jpg) · [Mobilvy, emulerad skärmbredd](docs/images/m6-mobile.jpg)
 
 ## Tester och kodstil
 
@@ -54,6 +65,8 @@ dotnet test --solution TollFeeCalculator.slnx --configuration Release --no-build
 ```
 
 Nullable, byggvarningar som fel och stilkontroller aktiveras gemensamt. Klammerparenteser krävs i kontrollblock. Oanvända using-direktiv kontrolleras av formatteringssteget på `info`-nivå; teknisk bakgrund finns i verifieringsrapporten.
+
+M6 behåller samtliga 142 tester oförändrade. U01–U04 har kontrollerats med verklig Chrome-interaktion på Windows, inklusive tangentbord och skärmbredderna 1440, 768, 390 och 320 px. Inget UI-testramverk har lagts till. Fysisk mobil, skärmläsare och en annan servertidszon är inte verifierade; detaljer finns i M6-rapporten.
 
 ## Projekt och beroenden
 
@@ -83,8 +96,10 @@ Domain äger affärsreglerna. `TollTariff.GetRate(TimeOnly)` använder en privat
 
 Web äger presentation och composition root. `Program.cs` registrerar de fyra konkreta klasserna `TollTariff`, `SwedishTollCalendar`, `TollCalculator` och `CalculateDailyToll` som singleton. De är tillståndslösa mellan anrop, har skrivskyddade beroenden och använder lokalt arbetsminne. Ingen användarinmatning eller circuit-state lagras i tjänsterna. Den direkta Web→Domain-referensen används för typade värden/resultat och registrering. Det finns inget Infrastructure-projekt i MVP.
 
+`Home.razor` äger ensam routen `/`, formulärstate och anropet till Application. `CalculationResult.razor` presenterar domänresultatet direkt. En liten statisk `VehicleLabels` delar svenska kategorinamn mellan formulär och resultat; den är ingen DI-tjänst. All skatteberäkning ligger kvar i Domain.
+
 ## CI och begränsningar
 
 GitHub Actions är konfigurerad för restore, Release-build, test och formatteringskontroll på Ubuntu. Workflowen har endast läsbehörighet och gör ingen deployment. Den har **inte körts på GitHub**, eftersom ingenting har publicerats eller pushats och inget remote är konfigurerat.
 
-Blazor-formuläret och resultatvyn återstår i M6. M5 verifierar Application och DI, inte ett nytt interaktivt webbflöde. Varje domänanrop gäller ett fordon och en dag; skicka alla dagens relevanta passager. Separata anrop slås inte ihop. Kalendern använder återkommande moderna regler även för historiska datum; den simulerar inte historisk svensk lagstiftning. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
+M7:s kontroll från ren klon och av publicerad utmatning återstår. Varje domänanrop gäller ett fordon och en dag; skicka alla dagens relevanta passager. Separata anrop slås inte ihop. Kalendern använder återkommande moderna regler även för historiska datum; den simulerar inte historisk svensk lagstiftning. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.

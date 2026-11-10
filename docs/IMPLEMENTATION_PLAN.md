@@ -1,8 +1,8 @@
 # Utvecklingsplan – trängselskatt i Göteborg
 
-Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M4 är genomförda, granskade och godkända av användaren. M5 är implementerad och lokalt verifierad, och inväntar användarens granskning. Det aktuella steget omfattar endast M5: användningsfall, valideringskontrakt, DI och strikt CI för båda testprojekten.
+Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M5 är genomförda, granskade och godkända av användaren. M6 är implementerad och lokalt verifierad, och inväntar användarens granskning. Det aktuella steget omfattar endast M6: Blazor-formulär, resultatpresentation och faktisk UI-verifiering.
 
-**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md) och [M5-verifieringen](M5_VERIFICATION.md). M6 påbörjas först efter användarens uttryckliga nästa godkännande.
+**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md) och [M6-verifieringen](M6_VERIFICATION.md). M7 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 **Rekommendation:** bygg en liten Blazor Web App på .NET 10, med ren och vältestad beräkningslogik, tre produktionsprojekt och två testprojekt. Använd en dag och ett fordon per beräkning. Samla de tidsbaserade avgiftssatserna i en explicit, oföränderlig domäntabell. Avstå från databas, EF Core och Testcontainers i MVP. Lägg tyngdpunkten på regler, förklarbara resultat och regressionstester.
 
