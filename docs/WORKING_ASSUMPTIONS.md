@@ -13,8 +13,8 @@ Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt 
 
 ## Auktoriserad omfattning
 
-M0 och M1 har genomförts och godkänts av användaren. Den nya instruktionen auktoriserar endast M2: tidsbaserad `TollTariff`, typat `VehicleType`, T01–T03 och nödvändiga test-/CI- och dokumentationsjusteringar. A01–A04 gäller fortsatt som våra arbetsantaganden.
+M0–M2 har genomförts och godkänts av användaren. Den nya instruktionen auktoriserar endast M3: `SwedishTollCalendar`, `TollFreeReason`, K01–K06 och nödvändiga verifierings- och dokumentationsjusteringar. M3 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
 
-Kalender, `TollCalculator`, fordonsundantag, 60-minutersregel, dagstak, Application-use-case, Blazor-formulär och databas ligger utanför M2. M3 påbörjas först efter användarens uttryckliga nästa godkännande.
+`TollCalculator`, fordonsundantag, 60-minutersregel, dagstak, Application-use-case, Blazor-formulär och databas ligger utanför M3. Tariff och kalender kopplas inte ihop i detta steg. M4 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 Lokala Git-commits är tillåtna. Publicering, push och GitHub-repository skapas inte utan ett uttryckligt godkännande.

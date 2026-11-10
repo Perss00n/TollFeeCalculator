@@ -4,9 +4,9 @@ Ett C#/.NET-kodprov för att beräkna trängselskatt i Göteborg enligt den medf
 
 ## Status
 
-Utvecklingsplan version 2 är godkänd. **M0–M2 är genomförda lokalt.** Solutionen bygger, Blazor-grunden fungerar och den tidsbaserade tariffen är implementerad och testad. M3 är inte påbörjad. Dagsberäkning, kalender och fordonsundantag är ännu inte implementerade.
+Utvecklingsplan version 2 är godkänd. **M0–M3 är genomförda lokalt.** M0–M2 är granskade och godkända av användaren; M3 inväntar granskning. Solutionen bygger, Blazor-grunden fungerar och både tidsbaserad tariff och svensk kalender är implementerade och testade. M4 är inte påbörjad. Dagsberäkning och fordonsundantag är ännu inte implementerade.
 
-Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollTariff` och enumen `VehicleType`. Application innehåller ännu endast sin projektfil. Ingen databas, inloggning eller administration ingår i MVP.
+Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollTariff`, `SwedishTollCalendar` och enumtyperna `VehicleType` och `TollFreeReason`. Application innehåller ännu endast sin projektfil. Ingen databas, inloggning eller administration ingår i MVP.
 
 ## Underlag och beslut
 
@@ -15,6 +15,7 @@ Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsproje
 - [Original och SHA-256-kontroll](docs/ORIGINAL_INTEGRITY.md). Alla sex originalfiler finns oförändrade i `original/` och ska inte kompileras i den nya lösningen.
 - [M0/M1: verifiering och tekniska anpassningar](docs/M0_M1_VERIFICATION.md).
 - [M2: TDD, testfall, CI-kontroller och egen kodgranskning](docs/M2_VERIFICATION.md).
+- [M3: kalenderregler, oberoende datumfixturer, TDD och verifiering](docs/M3_VERIFICATION.md).
 
 `original/Krav.txt` styr kodprovets regler och belopp. Verkliga aktuella skatteregler ersätter inte uppgiftens krav. Ursprungskoden är statiskt granskad; dess beteende har inte verifierats genom körning.
 
@@ -34,7 +35,7 @@ dotnet run --project src/TollFee.Web --configuration Release --no-build --launch
 
 ## Tester och kodstil
 
-Domain.Tests innehåller **15 upptäckta och godkända testfall** i tre teorier. De täcker alla tariffgränser en tick före, på och efter gränsen, regressionerna 09:00/12:15/14:29 och båda dygnsändpunkterna. Kör strikt, utan undantag för noll tester:
+Domain.Tests innehåller **77 upptäckta, körda och godkända testfall**: 15 oförändrade tariffall och 62 kalenderfall, sammanlagt elva teorier. Tarifftesterna täcker gränser en tick före, på och efter gränsen, regressionerna 09:00/12:15/14:29 och dygnsändpunkterna. Kalenderfallen täcker K01–K06, orsakernas prioritet, oberoende påskdatum och `DateOnly`-gränser. Kör strikt, utan undantag för noll tester:
 
 ```text
 dotnet test --project tests/TollFee.Domain.Tests/TollFee.Domain.Tests.csproj --configuration Release --no-build --minimum-expected-tests 1
@@ -49,7 +50,7 @@ dotnet format TollFeeCalculator.slnx --verify-no-changes --no-restore --severity
 
 CI använder dessa två separata teststeg. Domänsteget har inget ignorerat felutfall och kräver minst ett kört test; både verkliga assertionsfel och noll matchande tester har verifierats ge felstatus. Application-stegets undantag gäller endast dess nolltester-kod och ska tas bort när dess första verkliga tester tillkommer. Inga meningslösa tester har lagts till.
 
-Ett direkt `dotnet test --solution TollFeeCalculator.slnx --configuration Release --no-build` kör också båda modulerna: 15 domäntester passerar men kommandot returnerar för närvarande exitkod 8 för det tomma Application-projektet. Använd de separata stegen ovan för det aktuella testflödet; lägg inte ett globalt nolltester-undantag över solutionen.
+Ett direkt solution-test inkluderar även det tomma Application-projektet. I M2 verifierades att detta ger exitkod 8 trots godkända domäntester. Använd de separata stegen ovan för det aktuella testflödet; lägg inte ett globalt nolltester-undantag över solutionen.
 
 Nullable, byggvarningar som fel och stilkontroller aktiveras gemensamt. Klammerparenteser krävs i kontrollblock. Oanvända using-direktiv kontrolleras av formatteringssteget på `info`-nivå; teknisk bakgrund finns i verifieringsrapporten.
 
@@ -71,10 +72,12 @@ original/                     oförändrat referensmaterial
 
 Domain äger affärsreglerna. `TollTariff.GetRate(TimeOnly)` använder en privat, skrivskyddad tabell med halvöppna tidsintervall och ger hela kronor i SEK. Den känner inte till `VehicleType`, datum, kalender, periodisering eller dagstak. Enumens fordonskategorier finns för kommande kalkylatorarbete, men inget fordonsundantag är implementerat i M2.
 
+`SwedishTollCalendar.GetFreeReason(DateOnly)` hanterar endast datum och returnerar `null` för en vanlig dag. Prioriteten är `July` → `Weekend` → `PublicHoliday` → `DayBeforePublicHoliday`. Fasta datum och beräknade rörliga helgdagar gäller oberoende av år. Dagen före kontrolleras mot nästa dags allmänna helgdag, inte mot nästa dags avgiftsfrihet. Kalender och tariff kopplas ihop först i M4.
+
 Application ska äga användningsfallets validering och inmatningskontrakt. Web äger presentation och composition root. Den direkta Web→Domain-referensen är avsedd för typade värden/resultat och registrering, inte egna skatteberäkningar i komponenterna. Det finns inget Infrastructure-projekt i MVP.
 
 ## CI och begränsningar
 
 GitHub Actions är konfigurerad för restore, Release-build, test och formatteringskontroll på Ubuntu. Workflowen har endast läsbehörighet och gör ingen deployment. Den har **inte körts på GitHub**, eftersom ingenting har publicerats eller pushats och inget remote är konfigurerat.
 
-Kalender, periodisering, dagstak, fordonsundantag och beräkningsformulär kommer i senare granskade milstolpar. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
+Periodisering, dagstak, fordonsundantag och beräkningsformulär kommer i senare granskade milstolpar. Kalendern använder återkommande moderna regler även för historiska datum; den simulerar inte historisk svensk lagstiftning. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
