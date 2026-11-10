@@ -32,11 +32,13 @@ jobs:
       - name: Build
         run: dotnet build TollFeeCalculator.slnx --configuration Release --no-restore
 
-      # M1 has empty test projects. Only exit code 8 (no tests) is allowed here.
-      # When a project gains real tests, run it without this exception.
-      # Keep any still-empty project in a separate temporary step until it has tests.
-      - name: Test
-        run: dotnet test TollFeeCalculator.slnx --configuration Release --no-build --ignore-exit-code 8
+      - name: Test domain
+        run: dotnet test --project tests/TollFee.Domain.Tests/TollFee.Domain.Tests.csproj --configuration Release --no-build --minimum-expected-tests 1
+
+      # Application.Tests is empty until M5. Only its no-tests exit code is allowed.
+      # Remove this exception when the first application tests are added.
+      - name: Check empty application test project
+        run: dotnet test --project tests/TollFee.Application.Tests/TollFee.Application.Tests.csproj --configuration Release --no-build --ignore-exit-code 8
 
       - name: Check formatting
         run: dotnet format TollFeeCalculator.slnx --verify-no-changes --no-restore --severity info

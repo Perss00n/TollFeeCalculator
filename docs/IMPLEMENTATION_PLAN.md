@@ -1,8 +1,8 @@
 # Utvecklingsplan – trängselskatt i Göteborg
 
-Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: godkänd som grund för implementation; endast M0 och M1 är auktoriserade i detta steg.
+Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0 och M1 är genomförda och godkända. Endast M2 är auktoriserad i det aktuella steget.
 
-**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md). M2 påbörjas först efter nästa instruktion.
+**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md). M3 påbörjas först efter användarens uttryckliga nästa godkännande.
 
 **Rekommendation:** bygg en liten Blazor Web App på .NET 10, med ren och vältestad beräkningslogik, tre produktionsprojekt och två testprojekt. Använd en dag och ett fordon per beräkning. Samla de tidsbaserade avgiftssatserna i en explicit, oföränderlig domäntabell. Avstå från databas, EF Core och Testcontainers i MVP. Lägg tyngdpunkten på regler, förklarbara resultat och regressionstester.
 

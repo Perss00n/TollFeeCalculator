@@ -4,9 +4,9 @@ Ett C#/.NET-kodprov för att beräkna trängselskatt i Göteborg enligt den medf
 
 ## Status
 
-Utvecklingsplan version 2 är godkänd. **M0 och M1 är genomförda lokalt.** Solutionen bygger och Blazor-startsidan fungerar. Ingen avgiftsberäkning är implementerad och M2 är inte påbörjad.
+Utvecklingsplan version 2 är godkänd. **M0–M2 är genomförda lokalt.** Solutionen bygger, Blazor-grunden fungerar och den tidsbaserade tariffen är implementerad och testad. M3 är inte påbörjad. Dagsberäkning, kalender och fordonsundantag är ännu inte implementerade.
 
-Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Ingen databas, inloggning eller administration ingår i MVP. Domain och Application innehåller ännu endast projektfiler; inga platshållarklasser har skapats.
+Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollTariff` och enumen `VehicleType`. Application innehåller ännu endast sin projektfil. Ingen databas, inloggning eller administration ingår i MVP.
 
 ## Underlag och beslut
 
@@ -14,6 +14,7 @@ Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsproje
 - [Godkända arbetsantaganden A01–A04](docs/WORKING_ASSUMPTIONS.md). Dessa är våra arbetsantaganden, inte bekräftade förtydliganden från företaget.
 - [Original och SHA-256-kontroll](docs/ORIGINAL_INTEGRITY.md). Alla sex originalfiler finns oförändrade i `original/` och ska inte kompileras i den nya lösningen.
 - [M0/M1: verifiering och tekniska anpassningar](docs/M0_M1_VERIFICATION.md).
+- [M2: TDD, testfall, CI-kontroller och egen kodgranskning](docs/M2_VERIFICATION.md).
 
 `original/Krav.txt` styr kodprovets regler och belopp. Verkliga aktuella skatteregler ersätter inte uppgiftens krav. Ursprungskoden är statiskt granskad; dess beteende har inte verifierats genom körning.
 
@@ -33,20 +34,22 @@ dotnet run --project src/TollFee.Web --configuration Release --no-build --launch
 
 ## Tester och kodstil
 
-Testprojekten är konfigurerade, men innehåller avsiktligt **0 testfall i M1**. Inga meningslösa tester har lagts till för att göra körningen grön. Ordinarie kommando är:
+Domain.Tests innehåller **15 upptäckta och godkända testfall** i tre teorier. De täcker alla tariffgränser en tick före, på och efter gränsen, regressionerna 09:00/12:15/14:29 och båda dygnsändpunkterna. Kör strikt, utan undantag för noll tester:
 
 ```text
-dotnet test TollFeeCalculator.slnx --configuration Release --no-build
+dotnet test --project tests/TollFee.Domain.Tests/TollFee.Domain.Tests.csproj --configuration Release --no-build --minimum-expected-tests 1
 ```
 
-Med de tomma projekten returnerar det exitkod 8, vilket betyder att inga tester kördes. Endast under detta skelettsteg tillåter CI uttryckligen den koden:
+Application.Tests innehåller fortfarande **0 testfall**. Endast detta projekt har ett tillfälligt undantag för exitkod 8 fram till M5:
 
 ```text
-dotnet test TollFeeCalculator.slnx --configuration Release --no-build --ignore-exit-code 8
+dotnet test --project tests/TollFee.Application.Tests/TollFee.Application.Tests.csproj --configuration Release --no-build --ignore-exit-code 8
 dotnet format TollFeeCalculator.slnx --verify-no-changes --no-restore --severity info
 ```
 
-Det första kommandot returnerar 0 med tillägget men verifierar fortfarande ingen affärslogik. Övriga felkoder ignoreras inte. **När ett testprojekt får verkliga tester ska det köras utan undantaget.** I M2 körs Domain.Tests strikt; Application.Tests kan ligga i ett separat tillfälligt CI-steg med undantaget tills dess första funktionalitet och tester tillkommer i M5. Kontrollera då också faktisk testupptäckt och att ett misslyckat test ger felstatus.
+CI använder dessa två separata teststeg. Domänsteget har inget ignorerat felutfall och kräver minst ett kört test; både verkliga assertionsfel och noll matchande tester har verifierats ge felstatus. Application-stegets undantag gäller endast dess nolltester-kod och ska tas bort när dess första verkliga tester tillkommer. Inga meningslösa tester har lagts till.
+
+Ett direkt `dotnet test --solution TollFeeCalculator.slnx --configuration Release --no-build` kör också båda modulerna: 15 domäntester passerar men kommandot returnerar för närvarande exitkod 8 för det tomma Application-projektet. Använd de separata stegen ovan för det aktuella testflödet; lägg inte ett globalt nolltester-undantag över solutionen.
 
 Nullable, byggvarningar som fel och stilkontroller aktiveras gemensamt. Klammerparenteser krävs i kontrollblock. Oanvända using-direktiv kontrolleras av formatteringssteget på `info`-nivå; teknisk bakgrund finns i verifieringsrapporten.
 
@@ -66,10 +69,12 @@ original/                     oförändrat referensmaterial
 .github/workflows/ci.yml
 ```
 
-Domain äger de framtida affärsreglerna. Application ska äga användningsfallets validering och inmatningskontrakt. Web äger presentation och composition root. Den direkta Web→Domain-referensen är avsedd för typade värden/resultat och registrering, inte egna skatteberäkningar i komponenterna. Det finns inget Infrastructure-projekt i MVP.
+Domain äger affärsreglerna. `TollTariff.GetRate(TimeOnly)` använder en privat, skrivskyddad tabell med halvöppna tidsintervall och ger hela kronor i SEK. Den känner inte till `VehicleType`, datum, kalender, periodisering eller dagstak. Enumens fordonskategorier finns för kommande kalkylatorarbete, men inget fordonsundantag är implementerat i M2.
+
+Application ska äga användningsfallets validering och inmatningskontrakt. Web äger presentation och composition root. Den direkta Web→Domain-referensen är avsedd för typade värden/resultat och registrering, inte egna skatteberäkningar i komponenterna. Det finns inget Infrastructure-projekt i MVP.
 
 ## CI och begränsningar
 
 GitHub Actions är konfigurerad för restore, Release-build, test och formatteringskontroll på Ubuntu. Workflowen har endast läsbehörighet och gör ingen deployment. Den har **inte körts på GitHub**, eftersom ingenting har publicerats eller pushats och inget remote är konfigurerat.
 
-Endast skelettet är klart. Fordonsmodell, tariff, kalender, periodisering, dagstak och beräkningsformulär kommer i senare granskade milstolpar. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, skelett och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
+Kalender, periodisering, dagstak, fordonsundantag och beräkningsformulär kommer i senare granskade milstolpar. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
