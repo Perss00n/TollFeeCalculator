@@ -15,7 +15,8 @@
             <section class="panel error-panel" role="alert">
                 <h1>Något gick fel</h1>
                 <p>Beräkningen kunde inte slutföras. Ladda om sidan och försök igen.</p>
-                <a href="/">Ladda om sidan</a>
+                @* A full navigation resets the error boundary and component state. *@
+                <a href="/" target="_top">Ladda om sidan</a>
             </section>
         </ErrorContent>
     </ErrorBoundary>
