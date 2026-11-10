@@ -4,9 +4,9 @@ Ett C#/.NET-kodprov för att beräkna trängselskatt i Göteborg enligt den medf
 
 ## Status
 
-Utvecklingsplan version 2 är godkänd. **M0–M4 är genomförda lokalt.** M0–M3 är granskade av användaren; M4 inväntar granskning. Domänmotorn beräknar nu dagsavgift med fordonsundantag, kalender, förankrade 60-minutersperioder och dagstak. Blazor-grunden finns, men användningsfall och beräkningsformulär återstår. M5 är inte påbörjad.
+Utvecklingsplan version 2 är godkänd. **M0–M5 är genomförda lokalt.** M0–M4 är granskade och godkända av användaren; M5 inväntar granskning. Domänmotorn beräknar dagsavgiften och Application erbjuder nu ett UI-oberoende användningsfall med samlad fältvalidering. Blazor-grunden finns, men beräkningsformuläret återstår. M6 är inte påbörjad.
 
-Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollCalculator`, `TollTariff`, `SwedishTollCalendar`, tre resultatmodeller och enumtyperna `VehicleType` och `TollFreeReason`. Application innehåller ännu endast sin projektfil. Ingen databas, inloggning eller administration ingår i MVP.
+Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsprojekt och xUnit.net v3 med Microsoft.Testing.Platform. Domain innehåller `TollCalculator`, `TollTariff`, `SwedishTollCalendar`, tre resultatmodeller och enumtyperna `VehicleType` och `TollFreeReason`. Application innehåller `CalculateDailyToll`, `DailyTollRequest` och `DailyTollResponse`. Ingen databas, inloggning eller administration ingår i MVP.
 
 ## Underlag och beslut
 
@@ -17,6 +17,7 @@ Grunden är .NET 10, Blazor Web App med Interactive Server, tre produktionsproje
 - [M2: TDD, testfall, CI-kontroller och egen kodgranskning](docs/M2_VERIFICATION.md).
 - [M3: kalenderregler, oberoende datumfixturer, TDD och verifiering](docs/M3_VERIFICATION.md).
 - [M4: dagsberäkning, perioder, tak, kalenderkorrigering och verifiering](docs/M4_VERIFICATION.md).
+- [M5: användningsfall, validering, DI och strikt CI](docs/M5_VERIFICATION.md).
 
 `original/Krav.txt` styr kodprovets regler och belopp. Verkliga aktuella skatteregler ersätter inte uppgiftens krav. Ursprungskoden är statiskt granskad; dess beteende har inte verifierats genom körning.
 
@@ -36,22 +37,21 @@ dotnet run --project src/TollFee.Web --configuration Release --no-build --launch
 
 ## Tester och kodstil
 
-Domain.Tests innehåller **121 upptäckta, körda och godkända testfall**: 15 oförändrade tariffall, 64 kalenderfall och 42 kalkylatorfall. Tarifftesterna täcker gränser med tickprecision och regressionerna 09:00/12:15/14:29. Kalenderfallen täcker K01–K06, prioritet, oberoende påskdatum, proleptisk beräkning och datumgränser. Kalkylatortesterna täcker P01–P10/V01–V02, periodkopplingar, takfördelning och stabila resultat. Kör strikt, utan undantag för noll tester:
+Domain.Tests innehåller **121 upptäckta, körda och godkända testfall**: 15 tariffall, 64 kalenderfall och 42 kalkylatorfall. Samtliga är oförändrade från M4. Application.Tests har **21 upptäckta, körda och godkända testfall** för E01/E02, request-snapshot och svarskontraktets inkapsling. Kör båda projekten strikt:
 
 ```text
 dotnet test --project tests/TollFee.Domain.Tests/TollFee.Domain.Tests.csproj --configuration Release --no-build --minimum-expected-tests 1
-```
-
-Application.Tests innehåller fortfarande **0 testfall**. Endast detta projekt har ett tillfälligt undantag för exitkod 8 fram till M5:
-
-```text
-dotnet test --project tests/TollFee.Application.Tests/TollFee.Application.Tests.csproj --configuration Release --no-build --ignore-exit-code 8
+dotnet test --project tests/TollFee.Application.Tests/TollFee.Application.Tests.csproj --configuration Release --no-build --minimum-expected-tests 1
 dotnet format TollFeeCalculator.slnx --verify-no-changes --no-restore --severity info
 ```
 
-CI använder dessa två separata teststeg. Domänsteget har inget ignorerat felutfall och kräver minst ett kört test; både verkliga assertionsfel och noll matchande tester har verifierats ge felstatus. Application-stegets undantag gäller endast dess nolltester-kod och ska tas bort när dess första verkliga tester tillkommer. Inga meningslösa tester har lagts till.
+CI använder dessa två separata teststeg. Båda kräver minst ett kört test och inget felutfall ignoreras. Avsiktliga assertionsfel har verifierats ge exitkod 2, och noll matchande tester har gett exitkod 8 för båda projekten. Det tidigare undantaget för tomt Application.Tests är borttaget.
 
-Ett direkt solution-test inkluderar även det tomma Application-projektet. I M2 verifierades att detta ger exitkod 8 trots godkända domäntester. Använd de separata stegen ovan för det aktuella testflödet; lägg inte ett globalt nolltester-undantag över solutionen.
+Hela solutionen kan också testas med följande verifierade kommando, som nu kör **142 godkända tester** och returnerar exitkod 0:
+
+```text
+dotnet test --solution TollFeeCalculator.slnx --configuration Release --no-build
+```
 
 Nullable, byggvarningar som fel och stilkontroller aktiveras gemensamt. Klammerparenteser krävs i kontrollblock. Oanvända using-direktiv kontrolleras av formatteringssteget på `info`-nivå; teknisk bakgrund finns i verifieringsrapporten.
 
@@ -79,10 +79,12 @@ Domain äger affärsreglerna. `TollTariff.GetRate(TimeOnly)` använder en privat
 
 `TollCalculation` samlar dag, kategori, belopp och skrivskyddade listor av `PassageAssessment` och `ChargeWindow`. Passagebedömningen behåller ursprungligt nollbaserat radindex; periodnummer börjar på 1. Avgiftsfria passager har skäl och saknar periodnummer. Resultaten har interna konstruktorer, endast läsbara egenskaper och egna kopior av samlingarna. De påverkas inte av ändrad indata eller senare anrop.
 
-Application ska äga användningsfallets validering och inmatningskontrakt. Web äger presentation och composition root. Den direkta Web→Domain-referensen är avsedd för typade värden/resultat och registrering, inte egna skatteberäkningar i komponenterna. Det finns inget Infrastructure-projekt i MVP.
+`CalculateDailyToll.Execute(DailyTollRequest?)` validerar hela förfrågan före domänanropet. Requesten har nullable datum/fordon/tidsrader och en egen skrivskyddad snapshot av listan. En saknad lista är fel; en tom lista är giltig. Svarskontraktet har antingen domänens ursprungliga `TollCalculation` och inga fel, eller inget resultat och en skrivskyddad feldictionary. Fältnycklarna är `Request`, `Date`, `VehicleType`, `PassageTimes` och `PassageTimes[index]`, med ursprungliga nollbaserade index.
+
+Web äger presentation och composition root. `Program.cs` registrerar de fyra konkreta klasserna `TollTariff`, `SwedishTollCalendar`, `TollCalculator` och `CalculateDailyToll` som singleton. De är tillståndslösa mellan anrop, har skrivskyddade beroenden och använder lokalt arbetsminne. Ingen användarinmatning eller circuit-state lagras i tjänsterna. Den direkta Web→Domain-referensen används för typade värden/resultat och registrering. Det finns inget Infrastructure-projekt i MVP.
 
 ## CI och begränsningar
 
 GitHub Actions är konfigurerad för restore, Release-build, test och formatteringskontroll på Ubuntu. Workflowen har endast läsbehörighet och gör ingen deployment. Den har **inte körts på GitHub**, eftersom ingenting har publicerats eller pushats och inget remote är konfigurerat.
 
-Application-användningsfall och Blazor-formulär återstår i senare granskade milstolpar. Varje domänanrop gäller ett fordon och en dag; skicka alla dagens relevanta passager. Separata anrop slås inte ihop. Kalendern använder återkommande moderna regler även för historiska datum; den simulerar inte historisk svensk lagstiftning. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
+Blazor-formuläret och resultatvyn återstår i M6. M5 verifierar Application och DI, inte ett nytt interaktivt webbflöde. Varje domänanrop gäller ett fordon och en dag; skicka alla dagens relevanta passager. Separata anrop slås inte ihop. Kalendern använder återkommande moderna regler även för historiska datum; den simulerar inte historisk svensk lagstiftning. Inga användaruppgifter eller passager lagras. AI-verktyg har använts för planering, implementation och lokal verifiering; kandidatens fortsatta granskning och förståelse av lösningen är central.
