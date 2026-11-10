@@ -1,9 +1,16 @@
+using TollFee.Application.Calculations;
+using TollFee.Domain;
 using TollFee.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddSingleton<TollTariff>();
+builder.Services.AddSingleton<SwedishTollCalendar>();
+builder.Services.AddSingleton<TollCalculator>();
+builder.Services.AddSingleton<CalculateDailyToll>();
 
 var app = builder.Build();
 
