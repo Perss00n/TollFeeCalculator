@@ -1,12 +1,14 @@
 # TollFeeCalculator
 
+[![CI](https://github.com/Perss00n/TollFeeCalculator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Perss00n/TollFeeCalculator/actions/workflows/ci.yml)
+
 En webbapplikation som beräknar Göteborgs trängselskatt enligt [kodprovets krav](original/Krav.txt). Ange ett fordon, ett datum och dagens passagetider. Resultatet förklarar avgiftsfria passager, samdebitering i 60-minutersperioder och dagstaket på 60 kr.
 
 Exempel: personbil den 9 november 2026, kl. 06:00, 06:50 och 07:40 ger **31 kr**: två perioder med maximum 13 respektive 18 kr. Appen är ett kodprov, ingen aktuell skattetjänst.
 
 ## Kör lokalt
 
-Förutsättning: **.NET 10 SDK**. Testad version är **10.0.401**; `global.json` tillåter stabila patchuppdateringar inom samma featureband. Ingen databas eller extern tjänst behövs.
+Förutsättning: **.NET 10 SDK**. Lokalt testad version är **10.0.401** och GitHub CI har verifierats med **10.0.403** på Ubuntu; `global.json` tillåter stabila patchuppdateringar inom samma featureband. Ingen databas eller extern tjänst behövs.
 
 Kör från repositoryroten:
 
@@ -58,7 +60,7 @@ Konkreta tillståndslösa tjänster registreras som singleton; formulärstate ti
 
 Varje beräkning gäller ett fordon och en dag. Alla dagens relevanta passager måste anges; separata körningar slås inte ihop. UI har minutprecision, domänen bevarar ticks. Kalendern använder samma moderna gregorianska regler för år 1–9999 och simulerar ingen historisk lagstiftning. Inga passager lagras. Omladdning eller förlorad circuit kan nollställa formuläret; Interactive Server kräver en anslutning och JavaScript.
 
-Workflowen gör restore, Release-build, tester och formattering på Ubuntu med läsbehörighet. **GitHub Actions har ännu inte körts på GitHub.** Lokal Windows-verifiering ersätter inte den första Linux-körningen. Ingen publicering eller push har gjorts.
+Workflowen gör restore, Release-build, tester och formattering på Ubuntu med läsbehörighet. [GitHub CI har körts och passerat med 142 tester](https://github.com/Perss00n/TollFeeCalculator/actions/runs/42848294960). En separat avsiktlig felkontroll har verifierat att testfel gör workflowen röd. Ingen deployment ingår. [Publicering och verifiering](docs/GITHUB_PUBLICATION.md).
 
 ## Dokumentation och bilder
 
@@ -68,7 +70,7 @@ Workflowen gör restore, Release-build, tester och formattering på Ubuntu med l
 - [Tekniskt studieunderlag inför granskningen](docs/TECHNICAL_REVIEW_GUIDE.md).
 - [M6: interaktiva scenarier och bilder](docs/M6_VERIFICATION.md), [datorvy](docs/images/m6-desktop.jpg), [mobilvy](docs/images/m6-mobile.jpg).
 
-Äldre verifieringsrapporter under `docs/` beskriver respektive milstolpes dåvarande läge. M0–M6 är godkända. M7 är lokalt verifierad med begränsningar och inväntar användarens slutgranskning: 142 godkända tester från ren klon och interaktiv kontroll av publicerad Production. GitHub/Linux-CI och blockerad städning av tillfälliga kataloger återstår; detaljer finns i slutrapporten.
+M0–M7 är granskade och godkända. Källkoden är publicerad på GitHub med bevarad historik och verifierad Ubuntu-CI. Äldre rapporter beskriver läget vid respektive milstolpe, inklusive M7:s lokala kontroll av publicerad Production-utmatning. Ingen applikation har driftsatts.
 
 ## AI-användning
 
