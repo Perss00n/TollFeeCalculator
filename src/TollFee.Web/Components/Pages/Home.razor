@@ -21,6 +21,10 @@
         </div>
 
         <form @onsubmit="Calculate" @onsubmit:preventDefault novalidate>
+            @if (!RendererInfo.IsInteractive)
+            {
+                <p class="field-hint" role="status">Ansluter till beräkningen… Formuläret aktiveras strax.</p>
+            }
             @if (_errors.Count > 0)
             {
                 <div class="validation-summary" role="alert">
@@ -30,7 +34,7 @@
             }
             <div class="field">
                 <label for="vehicle">Fordonstyp</label>
-                <select id="vehicle" value="@_vehicleType?.ToString()" @onchange="ChangeVehicle"
+                <select id="vehicle" value="@_vehicleType?.ToString()" @onchange="ChangeVehicle" disabled="@(!RendererInfo.IsInteractive)"
                         aria-invalid="@InvalidFor("VehicleType")" aria-describedby="vehicle-error">
                     <option value="">Välj fordonstyp</option>
                     @foreach (VehicleType type in Enum.GetValues<VehicleType>())
@@ -42,12 +46,12 @@
             </div>
             <div class="field">
                 <label for="date">Datum</label>
-                <input id="date" type="date" value="@_dateInput" @oninput="ChangeDate"
+                <input id="date" type="date" value="@_dateInput" @oninput="ChangeDate" disabled="@(!RendererInfo.IsInteractive)"
                        aria-invalid="@InvalidFor("Date")" aria-describedby="date-hint date-error" />
                 <p id="date-hint" class="field-hint">Svensk lokal tid (Göteborg).</p>
                 <p id="date-error" class="field-error">@ErrorFor("Date")</p>
             </div>
-            <fieldset class="passage-fields">
+            <fieldset class="passage-fields" disabled="@(!RendererInfo.IsInteractive)">
                 <legend>Passager</legend>
                 <p class="field-hint">Ange klockslag i timmar och minuter. Du kan också beräkna utan passager.</p>
                 @if (_rows.Count == 0)
@@ -77,7 +81,7 @@
                     <span aria-hidden="true">+</span> Lägg till passage
                 </button>
             </fieldset>
-            <button type="submit" class="calculate-button">Beräkna trängselskatt <span aria-hidden="true">→</span></button>
+            <button type="submit" class="calculate-button" disabled="@(!RendererInfo.IsInteractive)">Beräkna trängselskatt <span aria-hidden="true">→</span></button>
             <p class="form-note">Ändrar du en uppgift rensas beräkningen. Beräkna igen för att se ett aktuellt resultat.</p>
         </form>
     </section>
