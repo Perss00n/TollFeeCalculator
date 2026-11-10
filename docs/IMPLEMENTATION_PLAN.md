@@ -1,8 +1,8 @@
 # Utvecklingsplan – trängselskatt i Göteborg
 
-Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M5 är genomförda, granskade och godkända av användaren. M6 är implementerad och lokalt verifierad, och inväntar användarens granskning. Det aktuella steget omfattar endast M6: Blazor-formulär, resultatpresentation och faktisk UI-verifiering.
+Datum: 2026-11-09. Version: 2, reviderad efter användarens granskning. Status dokumenterad 2026-11-10: M0–M6 är genomförda, granskade och godkända av användaren. M7:s slutgranskning och lokala verifiering är genomförda med dokumenterade begränsningar och inväntar användarens slutgranskning. GitHub/Linux-CI, publicering och blockerad städning av tillfälliga kataloger återstår.
 
-**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus finns i [README](../README.md) och [M6-verifieringen](M6_VERIFICATION.md). M7 påbörjas först efter användarens uttryckliga nästa godkännande.
+**Godkännandestatus:** användaren har godkänt A01–A04 som våra arbetsantaganden, inklusive A03 alternativ B. Detta är inte bekräftade förtydliganden från företaget. Se [arbetsantagandena](WORKING_ASSUMPTIONS.md). Planens ursprungliga formuleringar om att bekräfta dessa antaganden beskriver beslutsläget före godkännandet. Aktuell implementationsstatus och punktvis Definition of Done finns i [README](../README.md) och [M7-slutrapporten](M7_FINAL_REVIEW.md). M7 auktoriserades separat av användaren. Ingen publicering, push eller ytterligare implementation ingår; nästa steg kräver användarens nya instruktion.
 
 **Rekommendation:** bygg en liten Blazor Web App på .NET 10, med ren och vältestad beräkningslogik, tre produktionsprojekt och två testprojekt. Använd en dag och ett fordon per beräkning. Samla de tidsbaserade avgiftssatserna i en explicit, oföränderlig domäntabell. Avstå från databas, EF Core och Testcontainers i MVP. Lägg tyngdpunkten på regler, förklarbara resultat och regressionstester.
 
@@ -859,6 +859,8 @@ De mest affärskritiska förtydligandena är A01–A04. Teknikvalen A05/A06 är 
 Inloggning, administration av taxor, registreringsnummersökning, externa register, fakturering, betalning, realtidsinsamling, flera städer, generell regelmotor, historisk skattelagstiftning, mikroservicar, CQRS, händelsebuss, cachelager och produktionsdrift. Dessa funktioner behövs inte för att visa kvalitet i den aktuella uppgiften.
 
 ## 14. Definition of Done
+
+Checklistan nedan bevarar planens ursprungliga acceptanskriterier. Aktuell punktvis status (Verifierad, Verifierad med begränsning, Återstår eller Inte tillämplig) med evidens finns i [M7-slutrapportens avsnitt 10](M7_FINAL_REVIEW.md#10-definition-of-done--planens-14). Rutorna nedan ska inte tolkas som slutlig verifieringsstatus.
 
 Kodprovet kan lämnas in när följande är uppfyllt, inte enbart när sidan visar ett belopp:
 

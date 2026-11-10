@@ -64,10 +64,11 @@ Workflowen gör restore, Release-build, tester och formattering på Ubuntu med l
 
 - [Utvecklingsplan v2 och original → nytt, §2.5](docs/IMPLEMENTATION_PLAN.md).
 - [Originalens integritet](docs/ORIGINAL_INTEGRITY.md): alla sex originalfiler bevaras byteidentiskt. Originalkoden har analyserats statiskt, inte körts.
+- [M7: slutgranskning, ren klon, Production och Definition of Done](docs/M7_FINAL_REVIEW.md).
 - [Tekniskt studieunderlag inför granskningen](docs/TECHNICAL_REVIEW_GUIDE.md).
 - [M6: interaktiva scenarier och bilder](docs/M6_VERIFICATION.md), [datorvy](docs/images/m6-desktop.jpg), [mobilvy](docs/images/m6-mobile.jpg).
 
-Äldre verifieringsrapporter under `docs/` beskriver respektive milstolpes dåvarande läge. M0–M6 är godkända; M7:s slutgranskning pågår tills dess rapport färdigställts.
+Äldre verifieringsrapporter under `docs/` beskriver respektive milstolpes dåvarande läge. M0–M6 är godkända. M7 är lokalt verifierad med begränsningar och inväntar användarens slutgranskning: 142 godkända tester från ren klon och interaktiv kontroll av publicerad Production. GitHub/Linux-CI och blockerad städning av tillfälliga kataloger återstår; detaljer finns i slutrapporten.
 
 ## AI-användning
 

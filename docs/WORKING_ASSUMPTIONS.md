@@ -13,8 +13,8 @@ Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt 
 
 ## Auktoriserad omfattning
 
-M0–M5 har genomförts, granskats och godkänts av användaren. Den nya instruktionen auktoriserar endast M6: Blazor-formulär, resultatvy, användning av Application-kontraktet och UI-verifiering enligt U01–U04. M6 är implementerad och lokalt verifierad, och inväntar användarens granskning. A01–A04 gäller fortsatt som våra arbetsantaganden.
+M0–M6 är genomförda, granskade och godkända av användaren. M7 omfattar slutgranskning, motiverade rättningar, verifiering från ren lokal klon, lokal publish/Production-kontroll och leveransdokumentation. M7 är genomförd med dokumenterade begränsningar och inväntar användarens slutgranskning. Se [slutrapporten](M7_FINAL_REVIEW.md). A01–A04 har inte ändrats.
 
-Databas, Infrastructure, historiklagring, API, nya domänregler och M7:s verifiering från ren klon/publicerad utmatning ligger utanför detta steg. Domain och Application är oförändrade. M7 påbörjas först efter användarens uttryckliga nästa godkännande.
+Endast en Blazor-uppstartsbrist har rättats; Domain, Application och deras 142 tester är oförändrade. Inga nya regler, databas, Infrastructure, historik, API eller andra funktioner har tillkommit. Originalet är oförändrat och har inte körts. Testservrar är stoppade; katalogstädning blockerades av automatisk godkännandegranskning och återstår enligt slutrapporten.
 
-Lokala Git-commits är tillåtna. Publicering, push och GitHub-repository skapas inte utan ett uttryckligt godkännande.
+Lokala Git-commits är tillåtna. Publicering, push, deployment, GitHub-repository och inlämning ingår inte. Arbetet stannar efter M7 tills användaren ger nästa instruktion.

@@ -44,7 +44,7 @@ Prerendering visar HTML utan fungerande C#-händelser; `RendererInfo.IsInteracti
 
 ## 11. Hur vet vi att testerna kan upptäcka fel?
 
-Expected-belopp och datum är explicita förväntningar, inte anrop till samma produktionsalgoritm. Teorier konsoliderar relaterade gränser; assertions granskar perioder och summa före tak så att rätt slutbelopp inte maskerar fel. Exakt 60 minuter och +1 tick skiljer inklusiv gräns från avrundning. Oberoende påskfixturer testar vardagseffekter; enbart söndagar räcker inte. M2–M5-rapporterna beskriver observerade assertionsfel och tillfälliga felinjektioner i den nya koden samt nolltestkontroller. Slutkörningarnas separata evidens finns i M7-rapporten när den färdigställts. Ingen täckningsprocent eller automatisk UI-regressionssvit påstås, och originalet har inte körverifierats.
+Expected-belopp och datum är explicita förväntningar, inte anrop till samma produktionsalgoritm. Teorier konsoliderar relaterade gränser; assertions granskar perioder och summa före tak så att rätt slutbelopp inte maskerar fel. Exakt 60 minuter och +1 tick skiljer inklusiv gräns från avrundning. Oberoende påskfixturer testar vardagseffekter; enbart söndagar räcker inte. M2–M5-rapporterna beskriver observerade assertionsfel och tillfälliga felinjektioner i den nya koden samt nolltestkontroller. Slutkörningarnas separata evidens finns i [M7-rapporten](M7_FINAL_REVIEW.md). Ingen täckningsprocent eller automatisk UI-regressionssvit påstås, och originalet har inte körverifierats.
 
 ## 12. Varför ingen SQL Server, och hur kan lagring läggas till?
 
