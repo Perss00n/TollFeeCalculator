@@ -169,6 +169,25 @@ public sealed class SwedishTollCalendarTests
     }
 
     [Theory]
+    [InlineData(1497, 3, 26, TollFreeReason.PublicHoliday)]
+    [InlineData(1497, 4, 2, null)]
+    public void GetFreeReason_BeforeGregorianAdoption_UsesProlepticEaster(
+        int year, int month, int day, TollFreeReason? expectedReason)
+    {
+        // Arrange
+        // Independent PTB computation gives Easter on March 28, not April 4, in 1497.
+        // This tests the proleptic model, not historical Swedish observances.
+        var calendar = new SwedishTollCalendar();
+        var date = new DateOnly(year, month, day);
+
+        // Act
+        TollFreeReason? reason = calendar.GetFreeReason(date);
+
+        // Assert
+        Assert.Equal(expectedReason, reason);
+    }
+
+    [Theory]
     [InlineData(1, 1, 1, TollFreeReason.PublicHoliday)]
     [InlineData(1, 1, 2, null)]
     [InlineData(9999, 12, 30, null)]

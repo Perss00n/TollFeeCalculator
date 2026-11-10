@@ -70,7 +70,8 @@ public sealed class SwedishTollCalendar
         // Source: https://aa.usno.navy.mil/faq/easter
         int century = year / 100;
         int yearInMetonicCycle = year % 19;
-        int centuryCorrection = (century - 17) / 25;
+        // floor((century - 17) / 25), including negative numerators in the proleptic model.
+        int centuryCorrection = (century + 8) / 25 - 1;
         int fullMoonOffset = century - century / 4 - (century - centuryCorrection) / 3 +
             19 * yearInMetonicCycle + 15;
         fullMoonOffset %= 30;
