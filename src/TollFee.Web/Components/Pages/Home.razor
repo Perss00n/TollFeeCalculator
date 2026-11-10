@@ -1,8 +1,197 @@
 @page "/"
+@using System.Globalization
+@using TollFee.Application.Calculations
+@using TollFee.Domain
+@using TollFee.Web.Components.Calculations
+@inject CalculateDailyToll CalculateDailyToll
 
 <PageTitle>Trängselskatt i Göteborg</PageTitle>
 
-<h1>Trängselskatt i Göteborg</h1>
+<header class="page-heading">
+    <p class="eyebrow">En dag. Ett fordon. Alla passager.</p>
+    <h1>Beräkna trängselskatt</h1>
+    <p>Se dagens avgift och hur varje passage räknas. Datum och tider avser svensk lokal tid i Göteborg.</p>
+</header>
 
-<p>Applikationen är under uppbyggnad.</p>
-<p>Här kommer du att kunna ange fordonstyp och passager och se hur dagens trängselskatt beräknas.</p>
+<div class="calculator-grid">
+    <section class="panel input-panel" aria-labelledby="form-title">
+        <div class="section-heading">
+            <span class="step-marker" aria-hidden="true">01</span>
+            <div><h2 id="form-title">Dina uppgifter</h2><p>Fyll i dagens samtliga passager.</p></div>
+        </div>
+
+        <form @onsubmit="Calculate" @onsubmit:preventDefault novalidate>
+            @if (_errors.Count > 0)
+            {
+                <div class="validation-summary" role="alert">
+                    <strong>Kontrollera uppgifterna</strong>
+                    <p>Rätta fälten med fel nedan och beräkna igen.</p>
+                </div>
+            }
+            <div class="field">
+                <label for="vehicle">Fordonstyp</label>
+                <select id="vehicle" value="@_vehicleType?.ToString()" @onchange="ChangeVehicle"
+                        aria-invalid="@InvalidFor("VehicleType")" aria-describedby="vehicle-error">
+                    <option value="">Välj fordonstyp</option>
+                    @foreach (VehicleType type in Enum.GetValues<VehicleType>())
+                    {
+                        <option value="@type">@VehicleLabels.Get(type)</option>
+                    }
+                </select>
+                <p id="vehicle-error" class="field-error">@ErrorFor("VehicleType")</p>
+            </div>
+            <div class="field">
+                <label for="date">Datum</label>
+                <input id="date" type="date" value="@_dateInput" @oninput="ChangeDate"
+                       aria-invalid="@InvalidFor("Date")" aria-describedby="date-hint date-error" />
+                <p id="date-hint" class="field-hint">Svensk lokal tid (Göteborg).</p>
+                <p id="date-error" class="field-error">@ErrorFor("Date")</p>
+            </div>
+            <fieldset class="passage-fields">
+                <legend>Passager</legend>
+                <p class="field-hint">Ange klockslag i timmar och minuter. Du kan också beräkna utan passager.</p>
+                @if (_rows.Count == 0)
+                {
+                    <p class="empty-list">Inga passager angivna.</p>
+                }
+                @for (int index = 0; index < _rows.Count; index++)
+                {
+                    PassageRow row = _rows[index];
+                    int rowNumber = index + 1;
+                    string inputId = $"passage-{row.Id:N}";
+                    string errorKey = $"PassageTimes[{index}]";
+                    <div class="passage-row" @key="row.Id">
+                        <div class="passage-input">
+                            <label for="@inputId">Passage @rowNumber</label>
+                            <input id="@inputId" type="time" step="60" value="@row.TimeInput" @ref="row.Input"
+                                   @oninput="args => ChangeTime(row, args)" aria-invalid="@InvalidFor(errorKey)"
+                                   aria-describedby="@(inputId + "-error")" />
+                            <p id="@(inputId + "-error")" class="field-error">@ErrorFor(errorKey)</p>
+                        </div>
+                        <button type="button" class="remove-button" @onclick="() => RemovePassage(row)"
+                                aria-label="Ta bort passage @rowNumber">Ta bort</button>
+                    </div>
+                }
+                <p class="field-error">@ErrorFor("PassageTimes")</p>
+                <button type="button" class="add-button" @onclick="AddPassage" @ref="_addButton">
+                    <span aria-hidden="true">+</span> Lägg till passage
+                </button>
+            </fieldset>
+            <button type="submit" class="calculate-button">Beräkna trängselskatt <span aria-hidden="true">→</span></button>
+            <p class="form-note">Ändrar du en uppgift rensas beräkningen. Beräkna igen för att se ett aktuellt resultat.</p>
+        </form>
+    </section>
+    <div class="result-column">
+        @if (_calculation is not null)
+        {
+            <CalculationResult Calculation="_calculation" />
+        }
+        else
+        {
+            <section class="panel result-placeholder" role="status">
+                <span class="step-marker" aria-hidden="true">02</span>
+                <h2>Din beräkning visas här</h2>
+                <p>Välj fordon, datum och passager. Du får en tydlig sammanställning av avgifter, perioder och eventuellt dagstak.</p>
+                <div class="placeholder-rule" aria-hidden="true"></div>
+                <p class="small-note">Ett resultat gäller de uppgifter du senast beräknade.</p>
+            </section>
+        }
+        <details class="rules-panel">
+            <summary>Så fungerar beräkningen</summary>
+            <div>
+                <p>En debiteringsperiod är förankrad vid den första avgiftsbelagda passagen och omfattar de följande 60 minuterna, inklusive slutgränsen. Periodens högsta avgift debiteras en gång.</p>
+                <p>Endast passager med positiv avgift bildar perioder. Avgiftsfria passager redovisas separat och flyttar inte periodens start. Detta är vårt godkända arbetsantagande A03-B, inte ett bekräftat förtydligande från företaget.</p>
+                <p>Dagstaket är 60 kr per fordon. Alla passager i beräkningen ska därför gälla samma fordon och dag. Beloppen följer kodprovets krav, inte en aktuell skattetjänst.</p>
+            </div>
+        </details>
+    </div>
+</div>
+
+@code {
+    private readonly List<PassageRow> _rows = [new()];
+    private string _dateInput = string.Empty;
+    private VehicleType? _vehicleType;
+    private TollCalculation? _calculation;
+    private IReadOnlyDictionary<string, string> _errors = new Dictionary<string, string>();
+    private ElementReference _addButton;
+    private PassageRow? _rowToFocus;
+    private bool _focusAfterRender;
+
+    private void Calculate()
+    {
+        ClearFeedback();
+        DateOnly? date = DateOnly.TryParseExact(_dateInput, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out DateOnly parsed) ? parsed : null;
+        TimeOnly?[] times = _rows.Select(row => ParseTime(row.TimeInput)).ToArray();
+        var request = new DailyTollRequest(date, _vehicleType, times);
+        DailyTollResponse response = CalculateDailyToll.Execute(request);
+        _errors = response.Errors;
+        _calculation = response.Calculation;
+    }
+
+    // Blazor normalizes native minute input from HH:mm to HH:mm:00 in input events.
+    private static TimeOnly? ParseTime(string input) =>
+        TimeOnly.TryParseExact(input, ["HH:mm", "HH:mm':00'"], CultureInfo.InvariantCulture, DateTimeStyles.None, out TimeOnly time)
+            ? time : null;
+
+    private void ChangeDate(ChangeEventArgs args)
+    {
+        _dateInput = args.Value?.ToString() ?? string.Empty;
+        ClearFeedback();
+    }
+
+    private void ChangeVehicle(ChangeEventArgs args)
+    {
+        _vehicleType = Enum.TryParse(args.Value?.ToString(), out VehicleType type) ? type : null;
+        ClearFeedback();
+    }
+
+    private void ChangeTime(PassageRow row, ChangeEventArgs args)
+    {
+        row.TimeInput = args.Value?.ToString() ?? string.Empty;
+        ClearFeedback();
+    }
+
+    private void AddPassage()
+    {
+        var row = new PassageRow();
+        _rows.Add(row);
+        _rowToFocus = row;
+        _focusAfterRender = true;
+        ClearFeedback();
+    }
+
+    private void RemovePassage(PassageRow row)
+    {
+        int index = _rows.IndexOf(row);
+        _rows.Remove(row);
+        _rowToFocus = _rows.Count > 0 ? _rows[Math.Min(index, _rows.Count - 1)] : null;
+        _focusAfterRender = true;
+        ClearFeedback();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusAfterRender)
+        {
+            _focusAfterRender = false;
+            await (_rowToFocus?.Input ?? _addButton).FocusAsync();
+        }
+    }
+
+    private void ClearFeedback()
+    {
+        _calculation = null;
+        _errors = new Dictionary<string, string>();
+    }
+
+    private string? ErrorFor(string field) => _errors.GetValueOrDefault(field);
+    private string? InvalidFor(string field) => _errors.ContainsKey(field) ? "true" : null;
+
+    private sealed class PassageRow
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+        public string TimeInput { get; set; } = string.Empty;
+        public ElementReference Input { get; set; }
+    }
+}

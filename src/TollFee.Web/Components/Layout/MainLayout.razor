@@ -1,11 +1,32 @@
 @inherits LayoutComponentBase
 
-<main>
-    @Body
+<a href="#main-content" class="skip-link">Hoppa till innehållet</a>
+<header class="site-header">
+    <a href="/" class="brand" aria-label="Trängselskatt Göteborg, startsida">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>Trängselskatt <span class="brand-city">Göteborg</span></span>
+    </a>
+    <span class="exercise-badge">Kodprov</span>
+</header>
+<main id="main-content" tabindex="-1">
+    <ErrorBoundary>
+        <ChildContent>@Body</ChildContent>
+        <ErrorContent>
+            <section class="panel error-panel" role="alert">
+                <h1>Något gick fel</h1>
+                <p>Beräkningen kunde inte slutföras. Ladda om sidan och försök igen.</p>
+                <a href="/">Ladda om sidan</a>
+            </section>
+        </ErrorContent>
+    </ErrorBoundary>
 </main>
+<footer class="site-footer">
+    <span>Byggt för kodprovets regler.</span>
+    <span>Inga uppgifter sparas. Formuläret nollställs när sidan laddas om.</span>
+</footer>
 
 <div id="blazor-error-ui" data-nosnippet>
     Ett oväntat fel har inträffat.
     <a href="." class="reload">Ladda om sidan</a>
-    <span class="dismiss" aria-label="Stäng">🗙</span>
+    <button type="button" class="dismiss" aria-label="Stäng felmeddelandet">×</button>
 </div>

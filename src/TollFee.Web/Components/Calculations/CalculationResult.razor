@@ -1,0 +1,106 @@
+@using System.Globalization
+@using TollFee.Domain
+
+<section aria-labelledby="result-title" class="calculation-result">
+    <div class="total-card" role="status">
+        <p class="eyebrow">Din beräkning</p>
+        <h2 id="result-title">Total trängselskatt</h2>
+        <p class="total-amount">@Money(Calculation.TotalSek)</p>
+        <p class="result-context">@Calculation.Date.ToString("d MMMM yyyy", Swedish) · @VehicleLabels.Get(Calculation.VehicleType)</p>
+        @if (Calculation.IsDailyCapReached)
+        {
+            <p class="cap-notice">Dagstaket @Money(Calculation.AppliedDailyCapSek) är uppnått.</p>
+        }
+    </div>
+    <dl class="result-stats">
+        <div><dt>Passager</dt><dd>@Calculation.Passages.Count</dd></div>
+        <div><dt>Perioder</dt><dd>@Calculation.Windows.Count</dd></div>
+        <div><dt>Före dagstak</dt><dd>@Money(Calculation.UncappedTotalSek)</dd></div>
+        <div><dt>Takreduktion</dt><dd>@Money(Calculation.DailyCapReductionSek)</dd></div>
+    </dl>
+    <section class="panel breakdown-panel" aria-labelledby="passages-title">
+        <h3 id="passages-title">Passageöversikt</h3>
+        <p class="section-note">Passagerna visas i tidsordning. Grundavgifterna summeras inte direkt till dagens total.</p>
+        @if (Calculation.Passages.Count == 0)
+        {
+            <p class="empty-list">Inga passager angivna.</p>
+        }
+        else
+        {
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Passageöversikt, rulla vid behov">
+                <table>
+                    <caption class="sr-only">Varje passages grundavgift, period och förklaring</caption>
+                    <thead><tr><th scope="col">Tid</th><th scope="col">Grundavgift</th><th scope="col">Period</th><th scope="col">Förklaring</th></tr></thead>
+                    <tbody>
+                        @foreach (PassageAssessment passage in Calculation.Passages)
+                        {
+                            <tr>
+                                <th scope="row" class="time-value">@passage.Time.ToString("HH:mm", Swedish)</th>
+                                <td class="money-value">@Money(passage.FeeBeforeGroupingSek)</td>
+                                <td>@(passage.WindowNumber?.ToString(Swedish) ?? "–")</td>
+                                <td class="explanation">
+                                    @if (passage.FreeReason is TollFreeReason reason)
+                                    {
+                                        @FreeReasonLabel(reason)
+                                    }
+                                    else
+                                    {
+                                        <span>Samdebiteras i period @passage.WindowNumber</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="panel breakdown-panel" aria-labelledby="windows-title">
+        <h3 id="windows-title">Debiteringsperioder</h3>
+        <p class="section-note">Slutgränsen ingår i perioden och är inte tiden för den sista registrerade passagen.</p>
+        @if (Calculation.Windows.Count == 0)
+        {
+            <p class="empty-list">Inga debiteringsperioder.</p>
+        }
+        else
+        {
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Debiteringsperioder, rulla vid behov">
+                <table>
+                    <caption class="sr-only">Periodernas tidsgränser, högsta avgift och debitering efter dagstak</caption>
+                    <thead><tr><th scope="col">Period</th><th scope="col">Start</th><th scope="col">Slutgräns (inkl.)</th><th scope="col">Maximum</th><th scope="col">Debiterat</th></tr></thead>
+                    <tbody>
+                        @foreach (ChargeWindow window in Calculation.Windows)
+                        {
+                            <tr>
+                                <th scope="row">@window.WindowNumber</th>
+                                <td class="time-value">@window.Start.ToString("HH:mm", Swedish)</td>
+                                <td class="time-value">@window.EndInclusive.ToString("HH:mm", Swedish)</td>
+                                <td class="money-value">@Money(window.MaximumFeeSek)</td>
+                                <td class="charged-value">@Money(window.ChargedFeeSek)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public TollCalculation Calculation { get; set; } = default!;
+
+    private static readonly CultureInfo Swedish = CultureInfo.GetCultureInfo("sv-SE");
+    private static string Money(int amount) => $"{amount.ToString("N0", Swedish)} kr";
+
+    private static string FreeReasonLabel(TollFreeReason reason) => reason switch
+    {
+        TollFreeReason.ExemptVehicle => "Avgiftsbefriat fordon",
+        TollFreeReason.July => "Avgiftsfri under juli",
+        TollFreeReason.Weekend => "Helg",
+        TollFreeReason.PublicHoliday => "Allmän helgdag",
+        TollFreeReason.DayBeforePublicHoliday => "Dagen före allmän helgdag",
+        TollFreeReason.OutsideChargingHours => "Utanför avgiftsbelagd tid",
+        _ => "Avgiftsfri passage"
+    };
+}
