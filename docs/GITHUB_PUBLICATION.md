@@ -1,14 +1,14 @@
 # GitHub-publicering och CI-verifiering
 
-Datum: 2026-11-10. Användaren har granskat och godkänt M0–M7 samt uttryckligen godkänt publik källkodspublicering. Detta är ingen deployment och ingen inlämning till företaget.
+Datum: 2026-11-10. Användaren har granskat och godkänt M0–M7. Repositoryt skapades först publikt enligt den ursprungliga beställningen. Efter publiceringen ändrades synligheten till privat, och användaren bekräftade därefter uttryckligen att det ska behållas privat. Detta är ingen deployment och ingen inlämning till företaget.
 
 ## Repository och historik
 
 - Repository: [Perss00n/TollFeeCalculator](https://github.com/Perss00n/TollFeeCalculator).
-- Synlighet: **Public**. Standardbranch: **main**.
+- Aktuell synlighet: **Private**, enligt användarens senaste beslut. Standardbranch: **main**. Företagets granskare behöver tilldelas åtkomst innan de kan läsa repot; inga inbjudningar har skickats.
 - Beskrivning: A C#/.NET 10 toll fee calculator for Gothenburg, built with Blazor and Onion Architecture.
 - Befintligt lokalt Git-repo användes utan ominitiering, squash, historikomskrivning eller force push.
-- Alla **16 ursprungliga commits från M0–M7** publicerades oförändrade, till och med `b1c1533fb696715610679ed4931478138a5dd99e`. Den efterföljande dokumentationscommiten uppdaterar publiceringsstatusen.
+- Alla **16 ursprungliga commits från M0–M7** publicerades oförändrade, till och med `b1c1533fb696715610679ed4931478138a5dd99e`. Efterföljande dokumentationscommits uppdaterar publiceringsstatusen och beslutet om privat synlighet.
 - Ingen README, gitignore eller licens skapades av GitHub vid repositoryskapandet. Alla projektfiler kommer från den befintliga historiken.
 
 Före första push var arbetskopian ren på main. GitHub-kontot Perss00n verifierades både via den anslutna integrationen och autentiserad GitHub CLI. Autentiseringen använde befintlig säker credential-hantering; inga tokens skrevs i filer, remote-URL eller dokumentation.
@@ -45,7 +45,7 @@ Kontrollgrenen togs därefter bort från GitHub och den tillfälliga lokala work
 
 Före push granskades aktuella filer och hela den nåbara historiken, både med mönsterskanning och separat läsgranskning. Omfattning: 16 ursprungliga commits, 96 unika textblobbar och fyra JPEG-filer. Inga identifierade hemligheter, privata filer, anslutningsuppgifter eller oavsiktliga artefakter hittades. JPEG-filerna saknade EXIF/XMP/Photoshop-metadata; bilderna visar kodprovets exempeldata. Paketkontrollen rapporterade inga kända sårbara beroenden. Detta är statisk granskning, ingen garanti mot okända hemlighetsformat eller penetrationstestning.
 
-**Integritetsanmärkning:** personnamn och personlig e-postadress finns kvar i commit-författarmetadata och blir synliga genom Git-historiken. Användaren informerades och instruerade att historiken skulle bevaras. Identiteten har inte ändrats och adressen kopieras inte till denna rapport.
+**Integritetsanmärkning:** personnamn och personlig e-postadress finns kvar i commit-författarmetadata och är synliga i Git-historiken för dem som har åtkomst till repositoryt. Användaren informerades och instruerade att historiken skulle bevaras. Identiteten har inte ändrats och adressen kopieras inte till denna rapport.
 
 Alla sex originalfiler är fortsatt byteidentiska med zip-underlaget och skyddade mot radslutskonvertering. Inga bin/obj/TestResults, lokala utvecklingshemligheter eller tillfälliga bygg-/publiceringskataloger finns i Git. Katalogerna under arbetsytans work/m7 ligger utanför repositoryt och publiceras inte; tidigare blockerad lokal städning påverkar inte GitHub-innehållet.
 

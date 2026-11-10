@@ -13,7 +13,7 @@ Exempel för A03 på en skattepliktig vardag: 05:50, 06:10 och 06:55 ska enligt 
 
 ## Auktoriserad omfattning
 
-M0–M7 är genomförda, granskade och godkända av användaren. Därefter godkändes uttryckligen publik källkodspublicering till GitHub med hela historiken och verifiering av befintlig CI på GitHubs Ubuntu-runner. Se [publiceringskontrollen](GITHUB_PUBLICATION.md). Detta är ingen deployment eller inlämning till företaget.
+M0–M7 är genomförda, granskade och godkända av användaren. Därefter godkändes GitHub-publicering med hela historiken och verifiering av befintlig CI på GitHubs Ubuntu-runner. Repositoryt skapades ursprungligen publikt men ska enligt användarens senaste uttryckliga beslut behållas privat. Se [publiceringskontrollen](GITHUB_PUBLICATION.md). Detta är ingen deployment eller inlämning till företaget.
 
 A01–A04 är oförändrade och inte bekräftade förtydliganden från företaget. Domain, Application och deras 142 tester på main har inte ändrats sedan M7. En tillfällig kontrollgren med avsiktligt felaktiga testförväntningar verifierade att CI misslyckas; den ingick aldrig i main och har tagits bort från GitHub. Originalfilerna är oförändrade och originalkoden har inte körts.
 

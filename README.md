@@ -70,7 +70,7 @@ Workflowen gör restore, Release-build, tester och formattering på Ubuntu med l
 - [Tekniskt studieunderlag inför granskningen](docs/TECHNICAL_REVIEW_GUIDE.md).
 - [M6: interaktiva scenarier och bilder](docs/M6_VERIFICATION.md), [datorvy](docs/images/m6-desktop.jpg), [mobilvy](docs/images/m6-mobile.jpg).
 
-M0–M7 är granskade och godkända. Källkoden är publicerad på GitHub med bevarad historik och verifierad Ubuntu-CI. Äldre rapporter beskriver läget vid respektive milstolpe, inklusive M7:s lokala kontroll av publicerad Production-utmatning. Ingen applikation har driftsatts.
+M0–M7 är granskade och godkända. Källkoden finns i ett privat GitHub-repository med bevarad historik och verifierad Ubuntu-CI. Granskare behöver tilldelas åtkomst till repot. Äldre rapporter beskriver läget vid respektive milstolpe, inklusive M7:s lokala kontroll av publicerad Production-utmatning. Ingen applikation har driftsatts.
 
 ## AI-användning
 
