@@ -42,13 +42,13 @@ The focus is a small, testable calculation engine with a clear separation betwee
 
 Five charge windows total 65 SEK before the cap. The result shows 60 SEK payable, a 5 SEK reduction, and the amount charged for each window.
 
-![Desktop view showing passage entry, the daily total and the charge breakdown](docs/images/m6-desktop.jpg)
+![Desktop view showing passage entry, the daily total and the charge breakdown](screenshots/desktop.jpg)
 
 <details>
 <summary><strong>Mobile view</strong> — responsive form and daily summary</summary>
 
 <p align="center">
-  <img src="docs/images/m7-production-mobile.jpg" alt="Mobile view showing a 60 SEK total, five passages and a 5 SEK cap reduction" width="350" />
+  <img src="screenshots/production-mobile.jpg" alt="Mobile view showing a 60 SEK total, five passages and a 5 SEK cap reduction" width="350" />
 </p>
 
 </details>
@@ -175,30 +175,6 @@ dotnet format TollFeeCalculator.slnx --verify-no-changes --no-restore --severity
 - **One vehicle and one day per calculation.** All relevant passages must be supplied together. There is no vehicle register, saved history or merging of separate submissions.
 - **Local dates and times.** UI input has minute precision; the domain preserves TimeOnly precision. The calendar applies recurring modern Gregorian rules across years 1–9999, rather than historical legislation.
 - **A server connection is required.** Blazor Interactive Server keeps form state in the circuit. Reloading or losing the circuit can reset that state.
-
-Vehicle categories, anchored windows, the inclusive 60-minute boundary, zero-fee handling and the holiday definition are explicit [working assumptions](docs/WORKING_ASSUMPTIONS.md). They are project decisions, rather than independently confirmed interpretations of the original requirements.
-
----
-
-## About this repository
-
-This private repository contains the application source, tests and documentation. A code walkthrough or technical discussion can be arranged through the links below. The project has been run locally and verified in GitHub CI; there is no hosted live demo.
-
-<details>
-<summary><strong>Technical notes and development background</strong></summary>
-
-- [Architecture, design decisions and original-to-current traceability](docs/IMPLEMENTATION_PLAN.md)
-- [Working assumptions](docs/WORKING_ASSUMPTIONS.md)
-- [Calculation and result-model verification](docs/M4_VERIFICATION.md)
-- [Final review and published-output verification](docs/M7_FINAL_REVIEW.md)
-- [GitHub CI verification](docs/GITHUB_PUBLICATION.md)
-- [Preserved original material and integrity checks](docs/ORIGINAL_INTEGRITY.md)
-
-The application grew from a refactoring and testing exercise. Earlier verification reports describe the state at their respective milestones; the original source is preserved separately for comparison.
-
-Codex was used for planning, implementation, tests, documentation and verification. The work was reviewed in stages. This assistance is part of the development history and is documented openly.
-
-</details>
 
 ---
 
